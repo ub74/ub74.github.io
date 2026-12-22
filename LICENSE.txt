@@ -1,0 +1,53 @@
+Scope Web-GUI for Batronix Magnova - public test version
+Copyright (c) 2026 Uwe Becker. All rights reserved. / Alle Rechte vorbehalten.
+
+=== English =====================================================================================
+
+Licence for private testing
+
+1. You may download, copy and run this software (web GUI, bridge, simulator, scripts and documentation) free of
+   charge for private, non-commercial use, in particular to try it out and to give feedback. You may change it for
+   your own private use.
+2. Without the author's prior written consent it is not permitted to pass the software or changed versions of it on
+   to third parties or to publish them, to use it commercially, or to incorporate it in whole or in part into other
+   products or services. Please share the link to the original page instead. Rights that the terms of service of the
+   hosting platform (e.g. GitHub) grant to its users remain unaffected.
+3. All rights in the software remain with the author. Copyright and licence notices must not be removed.
+4. Feedback (error reports, suggestions) may be used by the author free of charge to improve the software.
+5. The software is a test version and is provided "as is", without any warranty. You use it at your own risk. As far
+   as permitted by law, the author is not liable for damage arising from its use, in particular not for operating
+   errors, data loss or malfunctions of connected devices. Note: during development some SCPI commands switched the
+   oscilloscope off or made a restart necessary (see README). The GUI avoids the known cases, a residual risk remains.
+6. This is an unofficial private project. It is not a product of Batronix GmbH & Co. KG and is neither supported nor
+   endorsed by Batronix. "Batronix" and "Magnova" are names of their respective owner.
+7. This licence ends on any breach. The software must then be deleted.
+
+The package may contain an unmodified Python from python.org (folder python/), which is covered by the
+Python Software Foundation License (see python/LICENSE.txt if present, or https://docs.python.org/3/license.html).
+
+=== Deutsch =====================================================================================
+
+Lizenz zum privaten Testen
+
+1. Du darfst diese Software (Web-GUI, Bridge, Simulator, Skripte und Dokumentation) kostenlos für private,
+   nicht kommerzielle Zwecke herunterladen, kopieren und ausführen, insbesondere um sie auszuprobieren und
+   Rückmeldung zu geben. Für den eigenen privaten Gebrauch darfst du sie ändern.
+2. Nicht erlaubt sind ohne vorherige schriftliche Zustimmung des Urhebers: die Weitergabe oder Veröffentlichung der
+   Software oder geänderter Fassungen, die kommerzielle Nutzung sowie der Einbau ganz oder in Teilen in andere Produkte
+   oder Dienste. Bitte gib stattdessen den Link zur Originalseite weiter. Rechte, die die Nutzungsbedingungen der
+   Plattform (z. B. GitHub) ihren Nutzern einräumen, bleiben unberührt.
+3. Alle Rechte an der Software bleiben beim Urheber. Urheber- und Lizenzhinweise dürfen nicht entfernt werden.
+4. Rückmeldungen (Fehlerberichte, Vorschläge) darf der Urheber unentgeltlich zur Verbesserung der Software verwenden.
+5. Die Software ist eine Testversion und wird ohne Gewähr bereitgestellt, so wie sie ist. Die Nutzung erfolgt auf eigene
+   Gefahr. Soweit gesetzlich zulässig, haftet der Urheber nicht für Schäden aus der Nutzung, insbesondere nicht für
+   Fehlbedienung, Datenverlust oder Fehlfunktionen angeschlossener Geräte. Hinweis: Bei der Entwicklung haben einzelne
+   SCPI-Befehle das Oszilloskop abgeschaltet oder einen Neustart nötig gemacht (siehe README). Die GUI vermeidet die
+   bekannten Fälle, ein Restrisiko bleibt.
+6. Dies ist ein inoffizielles, privates Projekt. Es ist kein Produkt der Batronix GmbH & Co. KG und wird von Batronix
+   weder unterstützt noch empfohlen. „Batronix“ und „Magnova“ sind Bezeichnungen ihres jeweiligen Inhabers.
+7. Diese Lizenz endet, wenn gegen sie verstoßen wird. Die Software ist dann zu löschen.
+
+Das Paket kann ein unverändertes Python von python.org enthalten (Ordner python/); dafür gilt die
+Python Software Foundation License (siehe python/LICENSE.txt, falls vorhanden, bzw. https://docs.python.org/3/license.html).
+
+In case of doubt the German version prevails. / Im Zweifel gilt die deutsche Fassung.

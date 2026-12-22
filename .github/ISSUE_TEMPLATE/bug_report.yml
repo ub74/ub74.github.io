@@ -1,0 +1,75 @@
+name: Bug report
+description: Something does not work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing. German is fine too / Gern auch auf Deutsch.
+
+        **Privacy:** saved captures (`.mgc`) contain the real serial number of your scope. Pictures of the GUI, the files in `data/debug` and `hardware_report.json` do not.
+  - type: input
+    id: gui_version
+    attributes:
+      label: GUI version
+      description: Top left in the GUI
+      placeholder: v7.0.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Scope
+      options:
+        - BMO350
+        - BMO200
+        - BMO100
+        - Other model
+        - Simulator (no scope)
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware of the scope
+      description: Page "Info" in the GUI; leave empty for the simulator
+      placeholder: 1.10.2
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and browser
+      placeholder: Windows 11, Firefox 146
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+  - type: dropdown
+    id: scope_state
+    attributes:
+      label: Did the scope switch off or stop answering?
+      options:
+        - "No"
+        - It switched off
+        - It stopped answering
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Pictures and files
+      description: |
+        Drag files into this field; GitHub does not accept every file type, put others into a ZIP.
+        Helpful: a picture (button "PNG"), the newest file in `data/debug` if the scope switched off or stopped answering, `hardware_report.json` if the connection or single settings do not work.
