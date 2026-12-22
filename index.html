@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scope Web-GUI for Batronix Magnova (beta)</title>
+<meta name="description" content="Beta of an unofficial, private browser GUI for the Batronix Magnova oscilloscope: remote control, live waveforms, measurements and protocol decoders. Not a product of Batronix.">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h3l3-8 4 16 3-10 2 2h5"/></svg>
+      Scope Web-GUI
+    </a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#measurements">Measurements</a>
+      <a href="#decoders">Decoders</a>
+      <a href="#offline">Offline analysis</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#start">Getting started</a>
+      <a href="#testbench">Test bench</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="wrap">
+    <div class="eyebrow">BETA · UNOFFICIAL PRIVATE PROJECT · FOR BATRONIX MAGNOVA</div>
+    <h1>Your oscilloscope, in the browser.</h1>
+    <p class="lead">Scope Web-GUI controls the Batronix Magnova oscilloscope over the network: live waveforms, automatic
+      measurements with statistics, protocol decoders for UART, I²C, SPI, parallel, SMBus, DMX512, LIN, MDIO, I²S, CAN, 1-Wire and SENT with automatic
+      protocol detection, and a separate analysis phase for the scope's history. No VISA, no drivers, no extra packages.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/ub74/ub74.github.io/releases">Download</a>
+      <a class="btn" href="#features">See the features</a>
+      <a class="btn" href="#start">Getting started</a>
+    </div>
+    <div class="warnbox" role="note" id="read-first">
+      <h2>⚠ Please read first</h2>
+      <ul>
+        <li><b>Unofficial private project.</b> Not a product of Batronix, not supported or endorsed by Batronix.</li>
+        <li><b>Beta, use at your own risk.</b> Developed and tested with one BMO350, firmware 1.10.2. Other models and firmware versions are untested.</li>
+        <li><b>The scope can switch itself off.</b> Some remote commands make the scope power down or require a restart (a firmware problem,
+          reported to Batronix). The GUI avoids the known cases, but a residual risk remains. Save your settings on the scope first, and do
+          not use the GUI for unattended or critical measurements.</li>
+        <li><b>Free for private, non-commercial testing.</b> No redistribution, no commercial use, see the <a href="https://github.com/ub74/ub74.github.io/blob/HEAD/LICENSE.txt">licence</a>. Please share the link instead of the files.</li>
+      </ul>
+    </div>
+    <figure class="shot">
+      <img src="assets/img/shots/overview.png" alt="Scope Web-GUI main window with live waveform and settings side panel">
+      <figcaption>Main window: live waveform on the left, all scope settings in the collapsible side panel on the right.</figcaption>
+    </figure>
+  </div>
+</div>
+
+<!-- AT A GLANCE -->
+<section id="glance">
+  <div class="wrap">
+    <h2>At a glance</h2>
+    <div class="tiles">
+      <a class="tile" href="#f-control"><div class="ic">◉</div><h3>Full remote control</h3><p>Acquisition, channels, timebase, trigger and, if the scope has the option, the AWG, all from the browser.</p></a>
+      <a class="tile" href="#f-waveform"><div class="ic">∿</div><h3>Live waveforms</h3><p>About 7 updates per second with one channel, about 3 with four; zoom, split zoom, magnifier and voltage probe.</p></a>
+      <a class="tile" href="#measurements"><div class="ic">Σ</div><h3>Measurements</h3><p>22 automatic measurements with statistics, histogram and trend.</p></a>
+      <a class="tile" href="#decoders"><div class="ic">⇄</div><h3>Protocol decoders</h3><p>Up to 4 buses at once, with tables, search, frame details and an eye diagram.</p></a>
+      <a class="tile" href="#f-history"><div class="ic">⏱</div><h3>History &amp; logger</h3><p>Record at full rate, then analyse and search the history in its own phase; log values or events over long periods.</p></a>
+      <a class="tile" href="#offline"><div class="ic">⤓</div><h3>Export</h3><p>PNG, CSV and full-resolution <code>.mgc</code> captures that keep all settings.</p></a>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="wrap">
+    <h2>Features</h2>
+    <p class="intro">Everything below is available in version 7.0.0.0 unless marked otherwise.
+      All screenshots show this version, connected to the simulator that comes with it.</p>
+
+    <div class="feature" id="f-control">
+      <div class="text">
+        <h3>Scope control <span class="badge done">DONE</span></h3>
+        <ul>
+          <li>Acquisition mode, memory depth and extended capture</li>
+          <li>Channels: V/div, offset, coupling, termination, probe, invert, filter</li>
+          <li>Timebase and all trigger types (except decode trigger)</li>
+          <li>Function generator (AWG) with AM, DSB-SC, FM, PM, sweep and burst. The AWG is an option of the scope; without it, switch off “AWG (function generator)” on the page “Settings”</li>
+        </ul>
+      </div>
+      <figure class="shot"><img src="assets/img/shots/awg.png" alt="AWG settings card"><figcaption>Side panel with the AWG card open (1 kHz sine with AM modulation), next to decoded UART traffic.</figcaption></figure>
+    </div>
+
+    <div class="feature" id="f-waveform">
+      <div class="text">
+        <h3>Waveform view <span class="badge done">DONE</span></h3>
+        <ul>
+          <li>Live display at about 7 waveforms/s with one channel, about 3 with four</li>
+          <li>Zoom and pan, split zoom, magnifier</li>
+          <li>Voltage probe, overload indicator, frame-jitter indicator</li>
+          <li>Cursors, quick measure by right-click (Δt, ΔV, 1/Δt, slope)</li>
+          <li>Key hints: holding Shift, Ctrl or Alt over the waveform shows at the pointer what the mouse buttons do</li>
+          <li>Reference and difference waveforms, annotations</li>
+        </ul>
+      </div>
+      <figure class="shot"><img src="assets/img/shots/cursors.png" alt="Cursors and quick measure"><figcaption>Time and voltage cursors, set by right-click on the trace, with Δt, 1/Δt and ΔV readouts in the top-right corner.</figcaption></figure>
+    </div>
+
+    <div class="feature-wide" id="separate">
+      <div class="text">
+        <h3>Separated traces <span class="badge done">DONE</span></h3>
+        <ul>
+          <li><b>Separate</b> moves a trace out of the plot into a narrow strip above it, handy for bus signals: the plot is free for the signal you look at, and all channels stay in view on the same time axis</li>
+          <li>Switched per channel by right-click on its flag or in the “Channels” card (math traces: “Math” card); a right-click in the strip brings the trace back</li>
+          <li>The trace always fills its strip, whatever V/div and offset are, so every channel can use the full vertical resolution without covering the others</li>
+          <li>The lines of a decoder bus lie together between brackets in the color of the bus; the trigger flag moves along with its source</li>
+          <li>Strip height adjustable by dragging; strips and height are saved in <code>.mgc</code> files</li>
+          <li>Measurements and decoders work as before; zoom, cursors and the protocol classifier work only in the plot</li>
+        </ul>
+      </div>
+      <div class="pair">
+        <figure class="shot"><img src="assets/img/shots/separate-before.png" alt="Four traces on top of each other in the plot"><figcaption>All in one plot: a sine on CH1, an I²C bus on CH2 and CH3 and a UART line on CH4 cover each other and the decode tracks.</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/separate-after.png" alt="Bus signals separated into strips above the plot"><figcaption>The same signals with CH2 to CH4 separated: SDA and SCL (bus S1) and the UART line (bus S2) in strips on top, the sine and the decode tracks alone in the plot.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="feature-wide" id="math">
+      <div class="text">
+        <h3>Math channels <span class="badge done">DONE</span></h3>
+        <ul>
+          <li>Four math traces <b>M1–M4</b>, each with its own formula of channels, numbers, + − * / and brackets, e.g. <code>(CH1 + CH2) / 2</code>; the formula is put together with keys like on a pocket calculator, and only keys that fit can be pressed</li>
+          <li>Computed from every point of the shown record, so they stay exact in the zoom: in “Analyse”, with a file open and at STOP (up to 2 Mpts per channel); while the scope runs, a ⚠ notes that the channels may come from different acquisitions</li>
+          <li>Own V/div, offset and <b>unit</b>, e.g. W for voltage × current; without an entry the unit follows from the formula</li>
+          <li>Used like a channel: measurements including phase and delay, quick measure, annotations, voltage cursors, mask test, and a strip of its own with “Separate”</li>
+          <li><b>Source for decoders and the eye diagram</b>: the difference of two lines decodes a differential bus such as CAN</li>
+        </ul>
+      </div>
+      <div class="pair">
+        <figure class="shot"><img src="assets/img/shots/math-power.png" alt="Math channel with the product of two channels in watts"><figcaption>Power as M1 = CH1 * CH2 with the unit W: voltage (CH1) and current (CH2, 1 V per A) at 50 Hz, 45° apart. The mean of M1 is the real power, 354 mW; below zero, power flows back.</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/math-can.png" alt="CAN bus decoded from the difference of two channels"><figcaption>Differential CAN bus with strong common-mode interference on CAN_H (CH1) and CAN_L (CH2). It cancels out in M1 = CH2 - CH1, and the decoder reads both frames from M1 without errors.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="feature-wide" id="annotations">
+      <div class="text">
+        <h3>Annotations, report &amp; quick measure <span class="badge done">DONE</span></h3>
+        <ul>
+          <li>Created by right-click on a trace or on the background, moved by dragging, text edited in the “Documentation” card; six colours</li>
+          <li><b>Global</b> annotations appear on every record, <b>local</b> ones only on the record they were made on (handy for marking one pulse); in “Analyse” a click on a local annotation in the card shows its record</li>
+          <li><b>Frame</b> with optional text above it, <b>text with arrow</b>, and <b>value with arrow</b>, which shows the live voltage of the trace at that point</li>
+          <li>Attached to a trace (follows zoom and pan) or to the background (fixed on screen)</li>
+          <li><b>Quick measure</b> between two points on traces: choose Δt, ΔV, 1/Δt, ΔV/Δt and the absolute values; points snap to edges and can follow them in every new capture</li>
+          <li><b>Report</b>: a text field below the picture for the setup and findings, with a template; saved in the <code>.mgc</code> file, its first line shows as the title in the file list</li>
+          <li>Saved in <code>.mgc</code> files and included in the PNG export</li>
+        </ul>
+      </div>
+      <div class="pair">
+        <figure class="shot"><img src="assets/img/shots/annotations.png" alt="Annotation types"><figcaption>The “Documentation” card with three annotations and the report below the picture: a frame around the minimum (red, global, fixed on screen), a text with arrow on a CH2 edge (green, local to this record) and a value with arrow showing the live CH1 voltage (blue).</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/quickmeasure.png" alt="Quick measure for time and voltage"><figcaption>Quick measure for time (blue: CH2 period, Δt = 3.999 µs, 1/Δt = 250 kHz; the points follow the edges in every new trace) and voltage (orange: CH1 minimum to maximum, ΔV = 2.000 V with both absolute values).</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="text">
+        <h3>Zoom window <span class="badge done">DONE</span></h3>
+        <ul>
+          <li>Overview on top, zoomed section below</li>
+          <li>Zoom area shown as a box in the overview</li>
+          <li>The decode track is shown in the zoomed view too</li>
+        </ul>
+      </div>
+      <figure class="shot"><img src="assets/img/shots/zoom.png" alt="Zoom window with UART decode"><figcaption>Zoom window: UART bursts at 200 µs/div on top, the marked section at 20 µs/div (10×) below, decoded.</figcaption></figure>
+    </div>
+
+    <div class="feature-wide">
+      <div class="text">
+        <h3>Mask test <span class="badge done">DONE</span></h3>
+        <ul>
+          <li>Mask created from a reference trace with a tolerance in voltage and time (here ±90 mV, ±50 ns), shown as a grey band</li>
+          <li>Pass/fail counted live, over all records in the cache (phase “Analyse”) or in an opened file; optional stop on fail</li>
+          <li>Failure inspection: step through the failed traces, each shown with its record and the violation marked in red</li>
+        </ul>
+      </div>
+      <div class="pair">
+        <figure class="shot"><img src="assets/img/shots/masktest-pass.png" alt="Mask test passed"><figcaption>Mask kept: the trace stays inside the band, 69 of 69 waveforms passed.</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/masktest-fail.png" alt="Mask test failed"><figcaption>Mask violated: with more noise, 10 of 68 waveforms failed. Failed trace 4 of 10, the violation at the maximum is marked in red.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="feature-wide" id="f-history">
+      <div class="text">
+        <h3>Phases, history &amp; cache <span class="badge done">DONE</span></h3>
+        <ul>
+          <li>Three phases, switched in the header: <b>Preparation</b> (everything can be set, Live, step through the scope's history at STOP),
+            <b>Acquisition</b> (settings locked and Live off, so the scope records at its full rate) and <b>Analyse</b> (sends STOP and copies the history into the GUI cache)</li>
+          <li>In “Analyse”, paging, searches, measurements, the mask test and saving work on the copies; time/div, position, V/div and offset change only the picture, not the scope</li>
+          <li>The cache holds the records in full resolution and survives Run, Clear, phase changes and changed settings; <b>Copy | Pause</b> and <b>Clear cache</b> sit in the toolbar, the size is set on the Settings page</li>
+          <li>Decoder search over all cached records (text, hex patterns, addresses, errors, frame size), up to 5000 hits; a click on a hit shows its record and marks the place</li>
+        </ul>
+      </div>
+      <div class="pair">
+        <figure class="shot"><img src="assets/img/shots/history.png" alt="History navigator in phase Preparation"><figcaption>Phase “Preparation”, acquisition stopped: the history navigator steps through the scope's records (here 2639 of 2651), and the measurement statistics collect one value per record shown.</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/analyse-search.png" alt="Decoder search over the cache in phase Analyse"><figcaption>Phase “Analyse”: 268 records copied into the cache. The decoder search finds “Fish” 804 times in 268 records; a click on hit 5 jumps to record 267 and marks the word.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="feature-wide" id="heatmap">
+      <div class="text">
+        <h3>Heat map <span class="badge done">DONE</span></h3>
+        <ul>
+          <li>All records of a channel or math trace on top of each other, in the phase “Analyse” or in an opened <code>.mgc</code> file: the color shows how often the trace passes a point, so rare faults stand out at once</li>
+          <li><b>Normal</b> shows rare in light blue and frequent in red; <b>Inverted</b> turns the colors around, so outliers are red</li>
+          <li>Right-click on an outlier → <b>Record here</b> shows the record it comes from; again for the next one</li>
+          <li>The record shown lies on top as a light line</li>
+          <li>Switched on in the “Rendering” card, with the source CH1–CH4 or M1–M4</li>
+        </ul>
+      </div>
+      <div class="pair">
+        <figure class="shot"><img src="assets/img/shots/heatmap.png" alt="Heat map of 303 records with a rare runt pulse"><figcaption>303 records of a 250 kHz square wave: now and then the pulse right of the center reaches only half the level (runt). A single record hardly ever shows it, the heat map does.</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/heatmap-inverted.png" alt="Inverted heat map showing the record with the runt pulse"><figcaption>The same records with “Inverted” colors, after “Record here” on the runt: record 167 of 303 is one of those with the fault and lies on top as a light line.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="text">
+        <h3>Long-term logger <span class="badge done">DONE</span></h3>
+        <ul>
+          <li>Runs inside the bridge, so the browser can be closed</li>
+          <li>Logs measurement values and UART telegrams</li>
+          <li>Limit events, each stored with its waveform</li>
+        </ul>
+      </div>
+      <figure class="shot"><img src="assets/img/shots/logger.png" alt="Logger trend"><figcaption>Logger at a 1 s interval: CH1 Vpp trend with min/max band and a limit rule (Vpp &gt; 2.03 V) that records an event each time it is broken.</figcaption></figure>
+    </div>
+
+    <div class="feature">
+      <div class="text">
+        <h3>Tools &amp; pages <span class="badge done">DONE</span></h3>
+        <ul>
+          <li>SCPI console with a traffic log. Be careful with your own commands, see <a href="#limits">below</a></li>
+          <li>Info, Settings (timing, AWG on/off, folders, cache size, key hints, color themes), Keybindings, Help</li>
+          <li>Debug page with the timing of every SCPI command</li>
+          <li>Files: <code>.mgc</code> captures, CSV, PNG, scope screenshot, restore setup</li>
+          <li>User interface in English and German</li>
+        </ul>
+      </div>
+      <figure class="shot"><img src="assets/img/shots/scpi.png" alt="SCPI console"><figcaption>SCPI console with the traffic log.</figcaption></figure>
+    </div>
+
+    <div class="feature" id="view">
+      <div class="text">
+        <h3>Full screen <span class="badge done">DONE</span></h3>
+        <ul>
+          <li><b>Full screen</b> by the button at the right of the toolbar: the browser goes full screen and the side panel is hidden, so the waveform uses the whole screen; Esc returns</li>
+          <li>Side panel on and off on its own with <b>Ctrl + B</b></li>
+        </ul>
+      </div>
+      <figure class="shot"><img src="assets/img/shots/fullscreen.png" alt="Full screen view without side panel"><figcaption>Full screen: no browser bar and no side panel, the waveform display fills the screen (1920 × 1080).</figcaption></figure>
+    </div>
+
+    <div class="feature-wide" id="themes">
+      <div class="text">
+        <h3>Color themes &amp; 3D look <span class="badge done">DONE</span></h3>
+        <ul>
+          <li><b>Color themes</b> for the waveform display and the panels, chosen on the Settings page and applied at once: Standard, Bright, Dark, Noir and Retro green</li>
+          <li>Seasonal themes <b>Halloween</b>, <b>Christmas</b>, <b>Easter</b> and <b>Summer</b> with a picture behind the grid; the middle of the display stays free for the traces, and with the split zoom open the picture runs across both views</li>
+          <li><b>3D look</b> for buttons, cards, switches and fields (Settings → Controls: from theme, flat or 3D); all bundled themes use it except Noir</li>
+          <li>Own themes as <code>.cfg</code> files with hex colors and font sizes in the themes folder, optionally with a picture (<code>.png</code>, <code>.jpg</code> or <code>.svg</code>) and its opacity; they also apply to the logger trend, the eye diagram and the PNG export</li>
+        </ul>
+      </div>
+      <div class="pair">
+        <figure class="shot"><img src="assets/img/shots/theme-halloween.png" alt="GUI with the Halloween theme"><figcaption>“Halloween”: dark violet display with cobwebs, moon, ghost and pumpkins.</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/theme-christmas.png" alt="GUI with the Christmas theme"><figcaption>“Christmas”: dark display with a garland of baubles, snowflakes, Christmas tree, presents and snowman.</figcaption></figure>
+      </div>
+      <div class="pair" style="margin-top:16px">
+        <figure class="shot"><img src="assets/img/shots/theme-easter.png" alt="GUI with the Easter theme"><figcaption>“Easter”: light display with clouds, sun, Easter bunny, egg basket and chick.</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/theme-summer.png" alt="GUI with the Summer theme"><figcaption>“Summer”: light display with sun, palm tree, sailing boat and a beach with sunshade.</figcaption></figure>
+      </div>
+      <div class="pair" style="margin-top:16px">
+        <figure class="shot"><img src="assets/img/shots/theme-light.png" alt="GUI with the Bright color theme"><figcaption>“Bright”: light display, darker channel colors for the white background, Trigger card open.</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/theme-noir.png" alt="GUI with the Noir color theme"><figcaption>“Noir”: almost black, flat controls, pink accent and glowing traces, Trigger card open.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MEASUREMENTS -->
+<section id="measurements">
+  <div class="wrap">
+    <h2>Measurements</h2>
+    <p class="intro">Each measurement comes with statistics, a histogram and a trend, and can be searched across the history.
+      The statistics panel works in four modes: <b>All</b> (one value per trace, over all captures), <b>This</b>
+      (every period or pulse of the current trace), <b>Zoom</b> (only inside the zoom window) and <b>Search</b>
+      (one value per record in the cache, phase “Analyse”, with a limit filter and ◀ ▶ to its hits). The <b>indicator line</b> marks the
+      selected value in the waveform. The trend zooms with Shift + wheel and moves with Shift + drag; a double-click shows everything again.</p>
+    <div class="pair">
+      <figure class="shot"><img src="assets/img/shots/measurements.png" alt="Measurements with statistics and histogram"><figcaption>Mode “All”: CH1 frequency over 153 captures, with statistics, distribution and trend.</figcaption></figure>
+      <figure class="shot"><img src="assets/img/shots/measurements-this.png" alt="Measurements in mode This with indicator line"><figcaption>Mode “This” with indicator line: CH2 Width+ of each of the 11 pulses in one trace; pulse 6 is marked in the waveform and in the trend.</figcaption></figure>
+    </div>
+    <figure class="shot" style="margin-top:16px"><img src="assets/img/shots/meas-search.png" alt="Measurement search over the cache"><figcaption>Mode “Search” in phase “Analyse”: rise time on CH4 for all 268 records in the cache. The limit filter “&gt; 247 ns” marks 35 records in the trend, and ◀ ▶ jump between them.</figcaption></figure>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Group</th><th>Measurements</th></tr>
+      <tr><td>Voltage</td><td>Vpp, Mean, RMS, Max, Min, Amplitude, AC RMS, Overshoot, Undershoot, Max |Δ|</td></tr>
+      <tr><td>Time</td><td>Frequency, Period, Width +/−, Rise, Fall, Duty +/−, number of pulses +/−</td></tr>
+      <tr><td>Two channels</td><td>Phase, Delay</td></tr>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- DECODERS -->
+<section id="decoders">
+  <div class="wrap">
+    <h2>Protocol decoders</h2>
+    <p class="intro">The GUI decodes the waveform data itself. Up to four buses (S1–S4) run at the same time, each with
+      a decode track in the waveform, a table, CSV export and search. Each example shows a clean bus next to one
+      with an injected error. Optional bit and frame details are shown <a href="#dec-details">further below</a>.
+      For an unknown signal the <a href="#dec-classifier">protocol classifier</a> finds the decoder and the channel assignment.</p>
+
+    <div class="deco" id="dec-classifier">
+      <div class="deco-head"><h3>Protocol classifier</h3><span class="badge done">DONE</span><span class="gen">Alt + drag a frame over the traces; all twelve protocols, up to four channels</span></div>
+      <p class="intro">Hold <b>Alt</b> and drag a frame over the traces in the waveform view or the zoom view. The
+        channels inside the frame are decoded with every protocol and every sensible channel assignment, and each
+        result is rated by how much of the signal it explains without errors. A small list shows the best
+        results with their share, channel roles, measured bit rate and the count of good and faulty items.
+        <b>Apply</b> puts the protocol and the channels into the first decoder bus that is off and switches it on.
+        Nothing is sent to the scope. Known limits: MOSI/MISO and UART A/B cannot be told apart, and UART is assumed to be 8N1.</p>
+      <div class="pair">
+        <figure class="shot"><img src="assets/img/shots/classifier.png" alt="Protocol classifier result list over an I²C signal"><figcaption>Frame over CH1 and CH2 with no decoder on: I²C is the best match (72 %, seven error-free items, its name in green), with SDA on CH2 and SCL on CH1 found automatically at 100 kHz. The rest is “Unknown”, no other protocol fits.</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/classifier-applied.png" alt="I²C decoder set up by the protocol classifier"><figcaption>After “Apply”: bus S1 is set to I²C with SDA = CH2 and SCL = CH1 and switched on, and the two transfers are decoded in the track and the table.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="deco" id="dec-uart">
+      <div class="deco-head"><h3>UART</h3><span class="badge done">DONE</span><span class="gen">optional second line (Tx/Rx)</span></div>
+      <div class="pair">
+        <figure class="shot"><img src="assets/img/shots/uart-ok.png" alt="UART decode"><figcaption>100 kBd, 8N1, shown as ASCII.</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/uart-err.png" alt="UART decode with errors"><figcaption>The line runs 9 % too fast: stop-bit errors are flagged in the track and the table.</figcaption></figure>
+      </div>
+      <figure class="shot" style="margin-top:16px"><img src="assets/img/shots/uart-frames.png" alt="UART frame table"><figcaption>Frame table at 400 µs/div: the bytes are grouped into frames by the pause between them, here seven complete frames with time, gap, byte count and text.</figcaption></figure>
+    </div>
+
+    <div class="deco" id="dec-eye">
+      <div class="deco-head"><h3>Signal quality / eye diagram</h3><span class="badge done">DONE</span><span class="gen">UART, I²C, SPI · verdict Pass / Marginal / Fail</span></div>
+      <figure class="shot"><img src="assets/img/shots/uart-eye.png" alt="UART eye diagram with verdict"><figcaption>Eye diagram of a UART line with timing jitter. The line below the eye gives the verdict, here “✓ Pass”: every edge stays at least 0.35 bit away from the sampling points. The ⓘ symbol explains the limits for each protocol.</figcaption></figure>
+    </div>
+
+    <div class="deco" id="dec-heat">
+      <div class="deco-head"><h3>Eye diagram over all records</h3><span class="badge done">DONE</span><span class="gen">UART, I²C, SMBus, SPI, MDIO, I²S, DMX512, LIN, CAN, 1-Wire, or a plain channel</span></div>
+      <p class="intro">The “Eye” tab lays all bits of a bus from all records in the cache (phase “Analyse”) or in an opened
+        <code>.mgc</code> file on top of each other. The color shows how often the signal passes a point, from blue (rare) to
+        red (frequent), and the figures give the worst case over all records. <b>Limits</b> shows the yellow and red bands
+        around the sampling point and the verdict (UART, DMX512, LIN, SPI, I²C and SMBus). The eye can be saved as a large PNG and the
+        figures as CSV. Switch it on with “Eye diagram” in the “Rendering” card, then press <b>Start</b>.</p>
+      <div class="pair">
+        <figure class="shot"><img src="assets/img/shots/eye-clean.png" alt="Eye diagram of a UART line without jitter"><figcaption>UART at 100 kBd without jitter, 287 records with 74 620 bits: all edges lie on top of each other, the eye is wide open (at least 0.95 bit) and the sampling margin is 0.50 bit.</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/eye-jitter.png" alt="Eye diagram of a UART line with jitter"><figcaption>The same line with some jitter (bit edges shifted by up to ±0.5 µs), 281 records: the edges spread over 1.08 µs (0.11 bit), as the histogram below the eye shows. The eye narrows to 0.82 bit and the margin to 0.41 bit, still “✓ Pass”, as no edge reaches the yellow bands.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="deco" id="dec-i2c">
+      <div class="deco-head"><h3>I²C</h3><span class="badge done">DONE</span><span class="gen">7- and 10-bit addresses</span></div>
+      <figure class="shot"><img src="assets/img/shots/i2c.png" alt="I2C decode with NACK"><figcaption>Mixed transfers: address with read/write bit, data, ACK, and a NACK flagged in red in the track and the table.</figcaption></figure>
+    </div>
+
+    <div class="deco" id="dec-spi">
+      <div class="deco-head"><h3>SPI</h3><span class="badge done">DONE</span><span class="gen">MOSI + MISO, modes 0–3</span></div>
+      <figure class="shot"><img src="assets/img/shots/spi.png" alt="SPI decode"><figcaption>CS, SCK, MOSI and MISO, with the payload shown as ASCII.</figcaption></figure>
+    </div>
+
+    <div class="deco" id="dec-dmx">
+      <div class="deco-head"><h3>DMX512</h3><span class="badge done">DONE</span></div>
+      <div class="pair">
+        <figure class="shot"><img src="assets/img/shots/dmx-ok.png" alt="DMX512 decode"><figcaption>Start code 00 followed by the slot values.</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/dmx-err.png" alt="DMX512 decode with framing error"><figcaption>Stop-bit (framing) error in slot 5, flagged in red.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="deco" id="dec-lin">
+      <div class="deco-head"><h3>LIN</h3><span class="badge done">DONE</span><span class="gen">auto baud rate</span></div>
+      <div class="pair">
+        <figure class="shot"><img src="assets/img/shots/lin-ok.png" alt="LIN decode"><figcaption>Sync, protected ID, 8 data bytes and checksum.</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/lin-err.png" alt="LIN decode with checksum error"><figcaption>Wrong checksum in frame 2 (95 instead of 94), flagged in the track and the table.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="deco" id="dec-details">
+      <div class="deco-head"><h3>Bit &amp; frame details</h3><span class="badge done">DONE</span><span class="gen">optional, per bus</span></div>
+      <p class="intro">Three switches in the decoder card add more structure to the decode track:
+        <b>Bit details</b> colour start, stop, parity and ACK bits, <b>Sample points</b> mark the bit centres
+        where the decoder reads each bit, and <b>Frame details</b> add a band with the frame sections
+        (for UART the number of characters; not available for Parallel). They are most useful when zoomed in.</p>
+      <div class="pair">
+        <figure class="shot"><img src="assets/img/shots/details-uart.png" alt="UART with bit details, sample points and frame details"><figcaption>UART, one frame with four characters: start (St) and stop (Sp) bits in colour, sample points as white dots, and the frame band (Data 4) below the track.</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/details-i2c.png" alt="I2C with bit and frame details"><figcaption>I²C, two transfers: start/stop conditions, ACK (A) and NACK (N) bits, sample points on SDA, and the frame band (ADR) below the track.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="deco" id="dec-par">
+      <div class="deco-head"><h3>Parallel</h3><span class="badge done">DONE</span><span class="gen">up to 4 bits</span></div>
+      <div class="pair">
+        <figure class="shot"><img src="assets/img/shots/parallel.png" alt="Parallel bus decode of a 4-bit Gray counter"><figcaption>Four data lines D0–D3 (CH1–CH4) without clock, code Gray, shown as decimal: the counter runs 14, 15, 0, 1 … 13, 14, one word every 2 µs.</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/parallel-err.png" alt="Parallel bus decode with Gray code errors"><figcaption>One state of the counter is wrong (1111 instead of 0111): two lines switch at once before and after it, so the words 10 and 6 are flagged as Gray errors.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="deco" id="dec-mdio">
+      <div class="deco-head"><h3>MDIO</h3><span class="badge done">DONE</span><span class="gen">Ethernet PHY management (MDC/MDIO), clause 22 and 45</span></div>
+      <div class="pair">
+        <figure class="shot"><img src="assets/img/shots/mdio.png" alt="MDIO decode of one frame"><figcaption>One frame at 2.5 MHz: a clause 22 read of PHY 1, register 2, returning 0x0007 (“R22 01:02: 0007”).</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/mdio-frames.png" alt="MDIO frame table"><figcaption>Overview at 50 µs/div with the frame table: clause 22 reads and writes (R22, W22) and clause 45 address, read, write and read-increment frames (A45, R45, W45, I45).</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="deco" id="dec-smbus">
+      <div class="deco-head"><h3>SMBus</h3><span class="badge done">DONE</span><span class="gen">command, block length, PEC (auto / on / off); PMBus values planned</span></div>
+      <div class="pair">
+        <figure class="shot"><img src="assets/img/shots/smbus-ok.png" alt="SMBus decode of READ_VOUT"><figcaption>PMBus READ_VOUT: write to 0x40 with command 0x8B, repeated start, read 0xCD 0x34 and PEC 0xC4.</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/smbus-err.png" alt="SMBus decode with PEC error"><figcaption>Write Byte with a wrong PEC (0xA4): with PEC set to “On” the byte is flagged in red and the table shows a PEC error.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="deco" id="dec-i2s">
+      <div class="deco-head"><h3>I²S</h3><span class="badge done">DONE</span><span class="gen">Philips format, 16-bit words, BCLK, WS and one or two data lines (SD, SD2)</span></div>
+      <div class="pair">
+        <figure class="shot"><img src="assets/img/shots/i2s-ok.png" alt="I²S decode of two data lines"><figcaption>48 kHz, BCLK on CH2, WS on CH1, SD and SD2 on CH3 and CH4, shown as signed decimal: left and right words of the first frames (SD: sine on the left, 32767 and −32768 on the right). The word cut off at the right edge is marked “?”.</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/i2s-err.png" alt="I²S decode with a word length error"><figcaption>The left word of frame 2 is one bit short (15 instead of 16 bits): it is filled up with a zero (4276 instead of 4277) and flagged as a word length error on both data lines.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="deco" id="dec-can">
+      <div class="deco-head"><h3>CAN</h3><span class="badge done">DONE</span><span class="gen">CAN 2.0A/B (11- and 29-bit IDs), destuffing, CRC-15, bit rate auto, inverted line</span></div>
+      <div class="pair">
+        <figure class="shot"><img src="assets/img/shots/can-ok.png" alt="CAN decode of a data frame and a remote frame"><figcaption>500 kbit/s on CH4 (controller TX), bit rate detected automatically: a data frame with ID 0x0F0 and eight bytes, CRC 0x39C2, then a remote frame (“321 R4”: ID 0x321, DLC 4).</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/can-err.png" alt="CAN decode with CRC error"><figcaption>The same frame with the last CRC bit inverted (0x39C3): the CRC field is flagged in red and the table shows a CRC error. Stuff, ACK, delimiter and EOF errors are detected as well.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="deco" id="dec-onewire">
+      <div class="deco-head"><h3>1-Wire</h3><span class="badge done">DONE</span><span class="gen">standard speed, reset/presence, Read/Match/Skip/Search ROM, CRC-8</span></div>
+      <div class="pair">
+        <figure class="shot"><img src="assets/img/shots/onewire-ok.png" alt="1-Wire decode of Read ROM and Convert T"><figcaption>A DS18B20-like sensor on CH4 at 1 ms/div: reset and presence, Read ROM (33) with the 64-bit ROM code: family 28, serial number 6B C5 1F 0D 00 00 and CRC 67; then Skip ROM (CC), Convert T (44) and four read slots.</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/onewire-err.png" alt="1-Wire decode with CRC error"><figcaption>The same Read ROM with bit 0 of the CRC byte inverted (66 instead of 67): the byte is flagged in red and the table shows a CRC error. Missing presence, short reset pulses and bad time slots are detected as well.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="deco" id="dec-sent">
+      <div class="deco-head"><h3>SENT</h3><span class="badge done">DONE</span><span class="gen">SAE J2716, status, two 12-bit fast channels, CRC-4, short serial message as a second track</span></div>
+      <div class="pair">
+        <figure class="shot"><img src="assets/img/shots/sent-ok.png" alt="SENT decode of two messages"><figcaption>Tick 3 µs on CH4 at 200 µs/div, two complete messages: status, S1, S2 and CRC (8 · 000 · FFF · 9, then 0 · 123 · EDC · C). The short serial message is spread over 16 messages and is decoded in the second track “Slow”, which stays empty in this short window.</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/sent-err.png" alt="SENT decode with CRC error"><figcaption>The first message with bit 0 of the CRC nibble inverted (8 instead of 9): the nibble is flagged in red and the table shows a CRC error. Bad nibble lengths and a wrong sync pulse are detected as well.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OFFLINE ANALYSIS -->
+<section id="offline">
+  <div class="wrap">
+    <h2>Offline analysis</h2>
+    <p class="intro">A measurement session can be saved as a <code>.mgc</code> file and opened again later, on any
+      computer running the GUI and without a scope, to analyse it further or to pass it on to a colleague. The file contains the serial number of the scope.</p>
+    <div class="feature-wide">
+      <div class="text">
+        <ul>
+          <li><b>File → Save (.mgc)…</b> offers three ways: the shown traces (in “Analyse” the shown record), a range of
+            records from the GUI cache (also without a connection), or a range of history records read from the scope</li>
+          <li>The file holds the waveforms (screen or full memory, as set in the “Acquisition” card), the scope settings, references, annotations, the
+            decoder, measurement and cursor settings, the zoom and the mask</li>
+          <li><b>File → Load (.mgc)</b> opens the file in a file view, also without a connected scope; all cards are
+            set as they were when saving, and the history navigator steps through the saved records</li>
+          <li>Everything can be re-analysed: decode with other settings, add measurements, cursors, annotations or a
+            mask test, search across the records, export CSV or PNG, and save the file again</li>
+          <li><b>Back to scope</b> returns to the live view; <b>Reload config</b> opens the file again and discards all changes;
+            <b>Restore setup</b> writes the saved settings back to the scope, optionally with the saved traces as references</li>
+        </ul>
+      </div>
+      <div class="pair">
+        <figure class="shot"><img src="assets/img/shots/save-dialog.png" alt="Save dialog in phase Analyse"><figcaption>The save dialog in phase “Analyse”: records 1 to 268 from the cache selected, about 26.8 MB. The folder line at the top shows the capture folder of the bridge (shortened here).</figcaption></figure>
+        <figure class="shot"><img src="assets/img/shots/offline.png" alt="Saved capture opened without a scope"><figcaption>A saved UART session opened with the scope disconnected: the file bar shows name and date, the navigator is at record 237 of 302, and the decoder, frame table and annotation come back exactly as saved.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+  <div class="wrap">
+    <h2>Architecture</h2>
+    <p class="intro">A small Python bridge serves the GUI and passes SCPI commands to the scope. The bridge uses only
+      the Python standard library, and the front end is plain JavaScript with no build step and no CDN.</p>
+    <div class="arch">
+      <svg viewBox="0 0 900 220" role="img" aria-label="Browser connects over HTTP/JSON to the Python bridge, which talks SCPI over TCP port 5025 to the Magnova scope or to the simulator">
+        <rect class="box" x="10" y="60" width="230" height="100" rx="10"/>
+        <text x="125" y="100" text-anchor="middle">Browser</text>
+        <text class="sm" x="125" y="124" text-anchor="middle">Vanilla JS GUI · decoders</text>
+        <text class="sm" x="125" y="142" text-anchor="middle">measurements · rendering</text>
+
+        <rect class="box hl" x="335" y="60" width="230" height="100" rx="10"/>
+        <text x="450" y="100" text-anchor="middle">Python bridge</text>
+        <text class="sm" x="450" y="124" text-anchor="middle">serves GUI · logger</text>
+        <text class="sm" x="450" y="142" text-anchor="middle">persistent SCPI link</text>
+
+        <rect class="box" x="660" y="20" width="230" height="80" rx="10"/>
+        <text x="775" y="56" text-anchor="middle">Magnova scope</text>
+        <text class="sm" x="775" y="78" text-anchor="middle">LAN · raw socket</text>
+
+        <rect class="box" x="660" y="125" width="230" height="80" rx="10"/>
+        <text x="775" y="161" text-anchor="middle">Scope simulator</text>
+        <text class="sm" x="775" y="183" text-anchor="middle">try it without hardware</text>
+
+        <path class="wire" d="M240 110 H335"/>
+        <text class="sm" x="287" y="100" text-anchor="middle">HTTP/JSON</text>
+        <path class="wire" d="M565 100 C610 100 615 60 660 60"/>
+        <path class="wire alt" d="M565 120 C610 120 615 165 660 165"/>
+        <text class="sm" x="612" y="114" text-anchor="middle">SCPI · TCP 5025</text>
+      </svg>
+    </div>
+    <ul>
+      <li>Connects to the scope over <b>LAN only</b>: no USB, no VISA, no drivers.</li>
+      <li>Runs on Windows, Linux and macOS. The ZIP under “Releases” brings its own Python for Windows.</li>
+      <li>The bridge accepts connections from your own PC only. Nothing is sent anywhere, everything stays on your PC.</li>
+      <li>The simulator lets you try the GUI without an oscilloscope.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- GETTING STARTED -->
+<section id="start">
+  <div class="wrap">
+    <h2>Getting started</h2>
+    <p class="intro"><b>Requirements:</b> a current Firefox, Chrome or Edge, a screen of 1920 × 1080 or larger, and Python 3 (tested with 3.14;
+      the ZIP brings its own Python for Windows). For real measurements a Magnova scope on the LAN; tested only with a BMO350, firmware 1.10.2.</p>
+    <ol class="steps">
+      <li><b>Get the package</b> from <a href="https://github.com/ub74/ub74.github.io/releases">Releases</a> on GitHub and unpack it.</li>
+      <li><b>Try it without a scope</b>: the simulator starts and opens the GUI. Signals: CH1 sine, CH2 square, CH3 triangle, CH4 UART.
+<pre><code>simulator_start.bat                # Windows
+./simulator_start.sh               # Linux / macOS</code></pre></li>
+      <li><b>…or use it with your scope</b>: enable the network on the scope, note its IP address and start
+<pre><code>web_gui_start.bat                  # Windows
+./web_gui_start.sh                 # Linux / macOS</code></pre>
+        The GUI opens at <code>http://127.0.0.1:8000</code>. Enter the IP address at the top right, press “Connect”, then switch on “Live” or press “Get waveform”.</li>
+      <li><b>No AWG option?</b> Switch off “AWG (function generator)” on the page “Settings” before connecting. Otherwise the first connection takes about
+        5 s longer; the GUI then stops asking by itself.</li>
+      <li><b>Check your scope</b> (optional): <code>hardware_check</code> tests whether your scope understands everything the GUI asks for. It changes no settings
+        and takes less than a minute. Press “Disconnect” in the GUI first.
+<pre><code>hardware_check.bat &lt;IP&gt;            # Windows
+./hardware_check.sh &lt;IP&gt;           # Linux / macOS</code></pre>
+        The result is also saved as <code>hardware_report.json</code>, without serial number and IP address. The report is very welcome in
+        an <a href="https://github.com/ub74/ub74.github.io/issues">issue</a>, especially from a BMO100 or BMO200, with another firmware version or without the AWG option.</li>
+    </ol>
+    <div class="pair">
+      <figure class="shot"><img src="assets/img/shots/beta-notice.png" alt="Beta notice when the GUI starts"><figcaption>The beta notice appears when the GUI starts, once per browser tab.</figcaption></figure>
+      <figure class="shot"><img src="assets/img/shots/settings-awg.png" alt="Settings page with the switch for the AWG"><figcaption>Page “Settings” with the switch “AWG (function generator)”. The settings in yellow belong to workarounds for the scope's firmware.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- TEST BENCH -->
+<section id="testbench">
+  <div class="wrap">
+    <h2>Test bench &amp; reproducibility</h2>
+    <p class="intro">All screenshots on this page were made with the scope simulator that comes with the GUI. Its test signals were built after
+      a hardware pattern generator, with errors that can be injected on purpose. To get the same bus signals, start <code>simulator/magnova_sim.py</code> with these options, then the GUI with <code>web_gui_start</code> and the address 127.0.0.1;
+      the pictures for math channels, separated traces and the heat map use specially adapted signals.</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Screenshot</th><th>Simulator options</th></tr>
+      <tr><td>UART, clean</td><td><code>(default, CH4)</code></td></tr>
+      <tr><td>UART, errors</td><td><code>--uart-baud-error 9</code></td></tr>
+      <tr><td>Eye diagrams, with jitter</td><td><code>--uart-jitter 5e-7</code></td></tr>
+      <tr><td>I²C</td><td><code>--i2c 1,2 [--i2c-msg mix]</code></td></tr>
+      <tr><td>SPI</td><td><code>--spi 1,2,3,4 --spi-content ascii</code></td></tr>
+      <tr><td>DMX512</td><td><code>--dmx 4 [--dmx-err frame,1,5]</code></td></tr>
+      <tr><td>LIN</td><td><code>--lin 4 [--lin-err chk,2]</code></td></tr>
+      <tr><td>SMBus</td><td><code>--smbus 1,2 [--smbus-err pec,4]</code></td></tr>
+      <tr><td>MDIO</td><td><code>--mdio 1,2</code></td></tr>
+      <tr><td>Parallel</td><td><code>--parallel 1,2,3,4 [--parallel-err gray]</code></td></tr>
+      <tr><td>I²S</td><td><code>--i2s 2,1,3,4 [--i2s-err short,2]</code></td></tr>
+      <tr><td>CAN</td><td><code>--can 4 [--can-err crc,4]</code></td></tr>
+      <tr><td>1-Wire</td><td><code>--onewire 4 [--onewire-err crc,1]</code></td></tr>
+      <tr><td>SENT</td><td><code>--sent 4 [--sent-err crc,1]</code></td></tr>
+      <tr><td>Protocol classifier</td><td><code>--i2c 2,1</code> (SDA and SCL swapped on purpose)</td></tr>
+      <tr><td>Mask test, fails</td><td><code>--noise 0.026</code></td></tr>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap">
+  <div class="wrap">
+    <h2>Roadmap</h2>
+    <div class="road">
+      <div class="col"><span class="badge plan">PLANNED</span><ul><li>PMBus values (on top of SMBus)</li><li>IR, Manchester</li><li>USB LS, SWD/JTAG, CAN FD</li></ul></div>
+      <div class="col"><span class="badge plan">NOT IN THE GUI</span><ul><li>FFT</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <h2>FAQ &amp; known limitations</h2>
+    <div class="feature" id="limits">
+      <div class="text">
+        <h3>Known limits</h3>
+        <ul>
+          <li>About 7 waveforms per second with one channel, about 3 with four: the scope answers slowly and needs pauses between two fetches</li>
+          <li>While the GUI fetches waveforms, the scope captures fewer. For undisturbed capturing use the phase “Acquisition”, then “Analyse”</li>
+          <li>Digital channels D0–D15 are not supported: the scope does not provide their data over SCPI</li>
+          <li><b>Leave “Pause after time/div change”</b> (page “Settings”) at 500 ms. Without this pause the scope can switch off</li>
+          <li><b>Be careful with your own commands on the page “SCPI”.</b> Never send <code>:CHANnel&lt;n&gt;:DIVisor 0</code>, very large time bases or a large
+            <code>:TIMebase:OFFSet</code> at a small time/div. <code>:SEQuence:WAIT?</code> blocks the remote interface when the scope is stopped, until RUN is pressed on the scope</li>
+        </ul>
+      </div>
+      <figure class="shot"><img src="assets/img/shots/help-workarounds.png" alt="Help page, topic Workarounds"><figcaption>The page “Help”, topic “Workarounds”, explains which firmware problems of the scope the GUI works around and which settings belong to them.</figcaption></figure>
+    </div>
+    <h3 style="margin-top:44px">Questions</h3>
+    <details open><summary>Which oscilloscope models are supported?</summary><p>Developed and tested with one BMO350, firmware 1.10.2. The BMO100, the BMO200 and other firmware versions are untested. Reports from other models are very welcome: please run <code>hardware_check</code> and <a href="https://github.com/ub74/ub74.github.io/issues">open an issue on GitHub</a>.</p></details>
+    <details><summary>Does it work over USB?</summary><p>No. The GUI connects over LAN (SCPI raw socket, TCP 5025) only.</p></details>
+    <details><summary>Do I need to install anything?</summary><p>On Windows nothing: the ZIP under “Releases” brings its own Python. On Linux and macOS Python 3 must be installed.</p></details>
+    <details><summary>Which browsers are supported?</summary><p>Current Firefox, Chrome or Edge.</p></details>
+    <details><summary>How fast is the live view?</summary><p>About 7 waveforms per second with one channel, about 3 with four.</p></details>
+    <details><summary>Is CAN supported?</summary><p>Yes, CAN 2.0A/B with 11- and 29-bit IDs (see <a href="#dec-can">CAN</a>). CAN FD is on the roadmap.</p></details>
+    <details><summary>Are serial number or IP address of my scope shared?</summary><p>Nothing is sent anywhere, everything stays on your PC. Pictures of the GUI and the files in <code>data/debug</code> show “dummy” instead of the serial number and IP address of your scope. Only saved captures (<code>.mgc</code>) contain the real serial number.</p></details>
+    <details><summary>May I use it at work or pass it on?</summary><p>No. It is free for private, non-commercial testing only: no redistribution, no commercial use, see the <a href="https://github.com/ub74/ub74.github.io/blob/HEAD/LICENSE.txt">licence</a>. Please share the link to this page instead of the files.</p></details>
+    <details><summary>How can I report a bug or suggest a feature?</summary><p>Please <a href="https://github.com/ub74/ub74.github.io/issues">open an issue on GitHub</a>. Helpful details: version of the GUI (top left), model and firmware of the scope, operating system and browser; what you did, what you expected and what happened, if possible with a picture (button “PNG”); the report of <code>hardware_check</code> if the connection or single settings do not work; if the scope switched off or stopped answering, the last action and the newest file in <code>data/debug</code>.</p></details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Scope Web-GUI is an unofficial private project. It is not a product of Batronix GmbH &amp; Co. KG and is neither supported nor endorsed by Batronix.
+    “Batronix” and “Magnova” are names of their respective owner. Beta, use at your own risk.
+    <a href="https://github.com/ub74/ub74.github.io/blob/HEAD/LICENSE.txt">Licence</a> · <a href="https://github.com/ub74/ub74.github.io/releases">Download</a> · <a href="https://github.com/ub74/ub74.github.io/issues">Feedback, bugs and ideas</a>
+  </div>
+</footer>
+
+<div class="lightbox" id="lb"><img alt=""></div>
+<script>
+  // Missing screenshots → placeholder; click a screenshot → full-size view
+  document.querySelectorAll('figure.shot img').forEach(img => {
+    const fallback = () => {
+      const ph = document.createElement('div');
+      ph.className = 'ph';
+      ph.textContent = 'screenshot pending: ' + img.getAttribute('src').split('/').pop();
+      img.closest('figure').classList.add('todo');
+      img.replaceWith(ph);
+    };
+    // retry once (bypassing a cached failure) before showing the placeholder
+    const onError = () => {
+      if (img.dataset.retried) return fallback();
+      img.dataset.retried = '1';
+      img.src = img.getAttribute('src').split('?')[0] + '?r=' + Date.now();
+    };
+    img.addEventListener('error', onError);
+    if (img.complete && img.naturalWidth === 0) onError();
+    img.addEventListener('click', () => {
+      const lb = document.getElementById('lb');
+      lb.querySelector('img').src = img.src;
+      lb.querySelector('img').alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  document.getElementById('lb').addEventListener('click', e => e.currentTarget.classList.remove('open'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('lb').classList.remove('open'); });
+</script>
+</body>
+</html>
