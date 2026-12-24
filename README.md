@@ -14,7 +14,7 @@ history analysis and logger. No VISA, no drivers, no extra packages. More pictur
 - **The scope can switch itself off.** Some remote commands make the scope power down or require a restart (a firmware
   problem, reported to Batronix). The GUI avoids the known cases, but a residual risk remains. Save your settings on
   the scope first, and do not use the GUI for unattended or critical measurements.
-- **Leave "Pause after time/div change" at 500 ms (page "Settings").** Without this pause the scope can switch off.
+- **If the scope switches off after a change of time/div,** set "Pause after time/div change" (page "Settings") to 500 ms and please report it.
 - **Be careful with your own commands on the page "SCPI".** Never send `:CHANnel<n>:DIVisor 0`, very large time bases
   or a large `:TIMebase:OFFSet` at a small time/div. `:SEQuence:WAIT?` blocks the remote interface when the scope is
   stopped, until RUN is pressed on the scope.
@@ -34,7 +34,7 @@ the ZIP from the page above, choose "More info" → "Run anyway".
 |---|---|
 | `simulator_start.bat` | `./simulator_start.sh` |
 
-This starts a simulator and opens the GUI; the address is already entered, press "Connect" at the top right. Signals: CH1 sine, CH2 square, CH3 triangle, CH4 UART. The edge trigger works (source, level, slope), the other trigger types do not.
+This starts a simulator and opens the GUI; the address is already entered, press "Connect" at the top right. Closing the window ends both. Signals: CH1 sine, CH2 square, CH3 triangle, CH4 UART (new data in every capture, `--uart-fixed` = always the same). The edge trigger works (source, level, slope), the other trigger types do not.
 
 Other protocols: start it from a command line with an option, for example I²C:
 
@@ -148,7 +148,7 @@ Auswertung der History und Logger. Kein VISA, kein Treiber, keine Zusatzpakete. 
   Neustart nötig (ein Problem der Firmware, Batronix ist informiert). Die GUI vermeidet die bekannten Fälle, ein
   Restrisiko bleibt. Sichere vorher deine Einstellungen am Scope und nutze die GUI nicht für unbeaufsichtigte oder
   kritische Messungen.
-- **„Pause nach Zeit/Div-Wechsel“ auf 500 ms lassen (Seite „Einstellungen“).** Ohne diese Pause kann sich das Scope abschalten.
+- **Schaltet sich das Scope nach einem Zeit/Div-Wechsel ab,** „Pause nach Zeit/Div-Wechsel“ (Seite „Einstellungen“) auf 500 ms stellen und bitte melden.
 - **Vorsicht mit eigenen Befehlen auf der Seite „SCPI“.** Nie `:CHANnel<n>:DIVisor 0`, sehr große Zeitbasen oder ein
   großes `:TIMebase:OFFSet` bei kleiner Zeit/Div senden. `:SEQuence:WAIT?` blockiert bei gestopptem Scope die
   Fernsteuerung, bis am Scope RUN gedrückt wird.
@@ -169,7 +169,7 @@ geschützt“ erscheinen. Stammt das ZIP von der Seite oben, „Weitere Informat
 |---|---|
 | `simulator_start.bat` | `./simulator_start.sh` |
 
-Startet einen Simulator und öffnet die GUI; die Adresse ist schon eingetragen, oben rechts „Verbinden“ drücken. Signale: CH1 Sinus, CH2 Rechteck, CH3 Dreieck, CH4 UART. Der Flankentrigger funktioniert (Quelle, Pegel, Flanke), die anderen Triggerarten nicht.
+Startet einen Simulator und öffnet die GUI; die Adresse ist schon eingetragen, oben rechts „Verbinden“ drücken. Das Schließen des Fensters beendet beides. Signale: CH1 Sinus, CH2 Rechteck, CH3 Dreieck, CH4 UART (in jeder Aufnahme andere Daten, `--uart-fixed` = immer dieselben). Der Flankentrigger funktioniert (Quelle, Pegel, Flanke), die anderen Triggerarten nicht.
 
 Weitere Protokolle: in der Eingabeaufforderung mit einer Option starten, zum Beispiel I²C:
 
